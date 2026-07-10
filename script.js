@@ -4,6 +4,7 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+    initSplashScreen();
     initNavbar();
     initScrollAnimations();
     initCounters();
@@ -11,7 +12,56 @@ document.addEventListener('DOMContentLoaded', () => {
     initAppointmentForm();
     initSmoothScroll();
     initDateRestrictions();
+    initScrollIndicator();
 });
+
+/* ===================== SPLASH SCREEN ===================== */
+function initSplashScreen() {
+    const splash = document.getElementById('splash-screen');
+    if (!splash) return;
+
+    // Minimum time to show splash screen (e.g. 2.2 seconds to allow animation to play)
+    const minSplashTime = 2200;
+    const startTime = Date.now();
+
+    const hideSplash = () => {
+        const elapsedTime = Date.now() - startTime;
+        const remainingTime = Math.max(0, minSplashTime - elapsedTime);
+
+        setTimeout(() => {
+            splash.classList.add('hide');
+            document.body.classList.add('loaded');
+            
+            // Re-trigger scroll animations check after splash fades out
+            setTimeout(() => {
+                window.dispatchEvent(new Event('scroll'));
+            }, 600);
+        }, remainingTime);
+    };
+
+    if (document.readyState === 'complete') {
+        hideSplash();
+    } else {
+        window.addEventListener('load', hideSplash);
+        // Fallback in case load event takes too long
+        setTimeout(hideSplash, 4000);
+    }
+}
+
+/* ===================== SCROLL INDICATOR ===================== */
+function initScrollIndicator() {
+    const indicator = document.querySelector('.hero-scroll-indicator');
+    if (!indicator) return;
+
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 80) {
+            indicator.classList.add('hidden');
+        } else {
+            indicator.classList.remove('hidden');
+        }
+    }, { passive: true });
+}
+
 
 /* ===================== NAVBAR ===================== */
 function initNavbar() {
